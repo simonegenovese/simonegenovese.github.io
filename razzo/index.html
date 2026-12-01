@@ -107,9 +107,15 @@
   const params = new URLSearchParams(location.search);
   const name = (params.get('n') || '').replace(/[^\p{L}\s'-]/gu, '').slice(0, 20);
   const age = (params.get('a') || '4').replace(/\D/g, '').slice(0, 2) || '4';
+  const EN = params.get('l') === 'en';
+  const T = EN
+    ? { hint: 'Point your camera at the rocket on the card 🚀', lost: 'Find the rocket again 🚀', again: 'Again! 🔁', go: 'GO!', hb: 'Happy birthday' }
+    : { hint: 'Inquadra il razzo sulla cartolina 🚀', lost: 'Inquadra di nuovo il razzo 🚀', again: 'Ancora! 🔁', go: 'VIA!', hb: 'Tanti auguri' };
+  if (EN) document.documentElement.lang = 'en';
 
   const $ = (id) => document.getElementById(id);
   const hint = $('hint'), replay = $('replay');
+  hint.textContent = T.hint; replay.textContent = T.again;
   let state = 'idle';           // idle | running | done
   let timers = [];
 
@@ -156,7 +162,7 @@
     state = 'running';
     replay.style.display = 'none';
     const cd = $('countdown');
-    ['3', '2', '1', 'VIA!'].forEach((t, i) => later(i * 900, () => cd.setAttribute('value', t)));
+    ['3', '2', '1', T.go].forEach((t, i) => later(i * 900, () => cd.setAttribute('value', t)));
     later(2700, () => {
       $('flame').setAttribute('visible', true);
       const r = $('rocket');
@@ -166,7 +172,7 @@
     later(3900, () => cd.setAttribute('value', ''));
     later(5200, () => {
       $('rocket').setAttribute('visible', false);
-      $('greet').setAttribute('value', name ? `Tanti auguri\n${name}!` : 'Tanti auguri!');
+      $('greet').setAttribute('value', name ? `${T.hb}\n${name}!` : `${T.hb}!`);
       $('big4').setAttribute('value', age);
       $('surprise').setAttribute('visible', true);
       $('big4').setAttribute('animation__pop', 'property: scale; to: 1 1 1; dur: 900; easing: easeOutElastic');
@@ -183,7 +189,7 @@
     if (state === 'idle') launch();
   });
   marker.addEventListener('markerLost', () => {
-    hint.textContent = 'Inquadra di nuovo il razzo 🚀';
+    hint.textContent = T.lost;
     hint.classList.remove('hidden');
   });
   replay.addEventListener('click', (e) => { e.stopPropagation(); state = 'idle'; launch(); });
